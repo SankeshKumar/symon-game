@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simon Says Game</title>
+<style>
+  body { text-align: center; font-family: sans-serif; }
+  #game { width: 220px; margin: 20px auto; display: flex; flex-wrap: wrap; justify-content: center; }
+ .btn {
+    width: 100px; height: 100px; margin: 5px;
+    border-radius: 15px; border: 5px solid black;
+    cursor: pointer; opacity: 0.8;
+  }
+  #red { background: red; }
+  #green { background: green; }
+  #blue { background: blue; }
+  #yellow { background: yellow; }
+ .flash { opacity: 1; background: white!important; transform: scale(1.05); }
+ .userFlash { opacity: 1; background: black!important; }
+  #start { padding: 10px 20px; font-size: 18px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <h2>Simon Says Game</h2>
+  <h3 id="level">Press Start to Play</h3>
+  <button id="start">START</button>
+
+  <div id="game">
+    <div class="btn" id="red"></div>
+    <div class="btn" id="green"></div>
+    <div class="btn" id="blue"></div>
+    <div class="btn" id="yellow"></div>
+  </div>
+
+<script>
+  let gameSeq = [];
+  let userSeq = [];
+  let colors = ["red", "green", "blue", "yellow"];
+  let started = false;
+  let level = 0;
+  let h3 = document.querySelector("#level");
+  let startBtn = document.querySelector("#start");
+
+  startBtn.addEventListener("click", function(){
+    if(!started){
+      started = true;
+      level = 0;
+      gameSeq = [];
+      nextLevel();
+    }
+  });
+
+  function flash(btn){
+    btn.classList.add("flash");
+    setTimeout(function(){ btn.classList.remove("flash"); }, 300);
+  }
+
+  function nextLevel(){
+    userSeq = [];
+    level++;
+    h3.innerText = "Level " + level;
+    let randIdx = Math.floor(Math.random() * 4);
+    let randColor = colors[randIdx];
+    gameSeq.push(randColor);
+
+    setTimeout(function(){
+      let btn = document.querySelector("#"+randColor);
+      flash(btn);
+    }, 500);
+  }
+
+  function checkAns(idx){
+    if(userSeq[idx] === gameSeq[idx]){
+      if(userSeq.length === gameSeq.length){
+        setTimeout(nextLevel, 800);
+      }
+    } else {
+      h3.innerText = "Game Over! Score: " + level + " | Press START again";
+      started = false;
+      gameSeq = [];
+      userSeq = [];
+      level = 0;
+    }
+  }
+
+  let allBtns = document.querySelectorAll(".btn");
+  for(let btn of allBtns){
+    btn.addEventListener("click", function(){
+      if(!started) return;
+      let userColor = this.id;
+      userSeq.push(userColor);
+      flash(this);
+      checkAns(userSeq.length - 1);
+    });
+  }
+</script>
+</body>
+</html>
